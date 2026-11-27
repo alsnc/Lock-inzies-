@@ -1,0 +1,272 @@
+#include "main.h"
+#include "auton.h"
+#include "lemlib/api.hpp"
+
+#include <cmath>
+#include <cstddef>
+#include <iostream>
+
+// ==========================================
+// CONTROLLER & PNEUMATICS
+// ==========================================
+
+pros::Controller controller(pros::E_CONTROLLER_MASTER);
+
+pros::Distance clampie (11);
+pros::adi::DigitalOut wedge('H');
+pros::adi::DigitalOut clawy('G');
+
+pros::Distance clawDistance(11);
+
+// ==========================================
+// DRIVE MOTOR GROUPS
+// ==========================================
+
+pros::MotorGroup leftMotors(
+    {-7, -6, 8},
+    pros::MotorGearset::blue
+);
+
+pros::MotorGroup rightMotors(
+    {18, 17, -19},
+    pros::MotorGearset::blue
+);
+
+// ==========================================
+// LEMLIB DRIVETRAIN
+// ==========================================
+
+pros::Imu imu(2);
+
+pros::Rotation horizontal_encoder(-21);
+
+lemlib::TrackingWheel horizontal_tracking_wheel(
+    &horizontal_encoder,
+    lemlib::Omniwheel::NEW_2,
+    5.25
+);
+
+lemlib::OdomSensors sensors(
+    nullptr,
+    nullptr,
+    &horizontal_tracking_wheel,
+    nullptr,
+    &imu
+);
+
+lemlib::Drivetrain drivetrain(
+    &leftMotors,
+    &rightMotors,
+    11.5,
+    lemlib::Omniwheel::NEW_275,
+    450,
+    2
+);
+
+// ==========================================
+// LEMLIB PID SETTINGS
+// ==========================================
+
+lemlib::ControllerSettings lateral(
+    6.3,       // kP
+    0.0,      // kI
+    5,   // kD
+    0,      // Anti-windup
+    0.5,    // Small error range
+    100,    // Small error timeout
+    0.7,    // Large error range
+    2000,   // Large error timeout
+    20      // Maximum acceleration
+);
+
+
+lemlib::ControllerSettings angular(
+    1.03,    // kP
+    0.00,   // kI
+    0.5,    // kD
+    3,      // Anti-windup
+    0.4,    // Small error range
+    500,    // Small error timeout
+    1,      // Large error range
+    800,    // Large error timeout
+    20       // Maximum acceleration
+);
+
+lemlib::ExpoDriveCurve throttle(3, 10, 1.019);
+lemlib::ExpoDriveCurve steer(1, 10, 1);
+
+lemlib::Chassis chassis(
+    drivetrain,
+    lateral,
+    angular,
+    sensors,
+    &throttle,
+    &steer
+);
+
+// ==========================================
+// MECHANISMS
+// ==========================================
+
+pros::MotorGroup cascade({13, -10});
+pros::Motor toggle(9);
+
+// ==========================================
+// GLOBAL STATES
+// ==========================================
+
+bool clawOpen = false;
+bool wedgeDown = false;
+
+bool clawPressedLast = false;
+bool wedgePressedLast = false;
+
+// ==========================================
+// LCD / CONTROLLER DISPLAY
+// ==========================================
+
+void screen() {
+    while (true) {
+        lemlib::Pose pose = chassis.getPose();
+
+        controller.print(0, 0, "X: %.2f | Y: %.2f", pose.x, pose.y);
+        pros::lcd::print(1, "Heading: %.2f", pose.theta);
+
+       //controller.print(0, 0, "Angle: %.1f", pose.theta);
+
+        pros::delay(50);
+    }
+}
+
+// ==========================================
+// INITIALIZATION
+// ==========================================
+
+void initialize() {
+    pros::lcd::initialize();
+
+    chassis.calibrate();
+    chassis.setPose(0, 0, 0);
+
+    horizontal_encoder.reset_position();
+
+    leftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+    rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+    cascade.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+
+    pros::delay(2000);
+
+    pros::Task screenTask(screen);
+
+    wedge.set_value(false);
+}
+
+// ==========================================
+// COMPETITION CALLBACKS
+// ==========================================
+
+void disabled() {}
+
+void competition_initialize() {}
+
+// ==========================================
+// AUTONOMOUS
+// ==========================================
+
+void autonomous() {
+    leftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+    rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+
+
+	
+	//chassis.moveToPoint(0,15,1000); 
+
+    skills();
+}
+
+// ==========================================
+// DRIVER CONTROL
+// ==========================================
+
+void opcontrol() {
+    leftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+    rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+
+    while (true) {
+
+        // --------------------------
+        // DRIVE
+        // --------------------------
+
+        int leftY = controller.get_analog(
+            pros::E_CONTROLLER_ANALOG_LEFT_Y
+        );
+
+        int rightX = controller.get_analog(
+            pros::E_CONTROLLER_ANALOG_RIGHT_X
+        );
+
+        chassis.arcade(leftY, rightX);
+
+        // --------------------------
+        // CASCADE & TOGGLE
+        // --------------------------
+
+        bool cascadeUp = controller.get_digital(
+            pros::E_CONTROLLER_DIGITAL_R1
+        );
+
+        bool cascadeDown = controller.get_digital(
+            pros::E_CONTROLLER_DIGITAL_R2
+        );
+
+        bool toggleReverse = controller.get_digital(
+            pros::E_CONTROLLER_DIGITAL_L2
+        );
+
+        if (cascadeUp) {
+            cascade.move(100);
+            toggle.move(127);
+        }
+        else if (cascadeDown) {
+            cascade.move(-100);
+            toggle.move(-127);
+        }
+        else {
+            cascade.move(0);
+            toggle.move(toggleReverse ? -127 : 0);
+        }
+
+        // --------------------------
+        // WEDGE PNEUMATIC
+        // --------------------------
+
+        bool wedgePressed = controller.get_digital(
+            pros::E_CONTROLLER_DIGITAL_RIGHT
+        );
+
+        if (wedgePressed && !wedgePressedLast) {
+            wedgeDown = !wedgeDown;
+            wedge.set_value(!wedgeDown);
+        }
+
+        wedgePressedLast = wedgePressed;
+
+        // --------------------------
+        // CLAW PNEUMATIC
+        // --------------------------
+
+        bool clawPressed = controller.get_digital(
+            pros::E_CONTROLLER_DIGITAL_L1
+        );
+
+        if (clawPressed && !clawPressedLast) {
+            clawOpen = !clawOpen;
+            clawy.set_value(!clawOpen);
+        }
+
+        clawPressedLast = clawPressed;
+
+        pros::delay(20);
+    }
+}

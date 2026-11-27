@@ -1,0 +1,23 @@
+#include "main.h"
+
+void oneStack(); 
+void threeStack(); 
+void move(); 
+
+void threeFar(); 
+void clawOpeny(); 
+void clawClose(); 
+void passiveClose(); 
+
+void skills(); 
+void passiveFar(); 
+
+void awp(); 
+
+void cascadeUp(int time); 
+void cascadeDown(int time); 
+void autoclamp(void*);
+extern bool AC; 
+
+void biasedSwing(int rightSpeed, int leftSpeed, int time);
+
