@@ -16,7 +16,10 @@ pros::Distance clampie (11);
 pros::adi::DigitalOut wedge('H');
 pros::adi::DigitalOut clawy('G');
 
-pros::Distance clawDistance(11);
+pros::Distance frontDistance(20);
+pros::Distance rightDistance(15);
+
+
 
 // ==========================================
 // DRIVE MOTOR GROUPS

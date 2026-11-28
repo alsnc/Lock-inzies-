@@ -104,7 +104,8 @@ extern pros::Controller controller;
 extern pros::adi::DigitalOut clawy;
 extern pros::adi::DigitalOut wedge;
 
-extern pros::Distance clawDistance;
+extern pros::Distance frontDistance;
+extern pros::Distance rightDistance;
 extern pros::Distance clampie;
 
 // LemLib chassis
