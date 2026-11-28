@@ -21,3 +21,5 @@ extern bool AC;
 
 void biasedSwing(int rightSpeed, int leftSpeed, int time);
 
+void doubleWallPin();
+

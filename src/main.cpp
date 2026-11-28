@@ -183,8 +183,8 @@ void autonomous() {
 
 	
 	//chassis.moveToPoint(0,15,1000); 
-
-    skills();
+    doubleWallPin();
+    //skills();
 }
 
 // ==========================================
