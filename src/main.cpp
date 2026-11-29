@@ -39,7 +39,7 @@ pros::MotorGroup rightMotors(
 // LEMLIB DRIVETRAIN
 // ==========================================
 
-pros::Imu imu(2);
+pros::Imu imu(3);
 
 pros::Rotation horizontal_encoder(-21);
 
@@ -157,7 +157,7 @@ void initialize() {
     rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
     cascade.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 
-    pros::delay(2000);
+    pros::delay(3000);
 
     pros::Task screenTask(screen);
 
@@ -180,10 +180,8 @@ void autonomous() {
     leftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 
-
-	
-	//chassis.moveToPoint(0,15,1000); 
-    doubleWallPin();
+	allenAuton();
+    //doubleWallPin();
     //skills();
 }
 
