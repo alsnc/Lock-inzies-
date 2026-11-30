@@ -180,9 +180,9 @@ void autonomous() {
     leftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 
-	allenAuton();
+	//allenAuton();
     //doubleWallPin();
-    //skills();
+    skills();
 }
 
 // ==========================================
