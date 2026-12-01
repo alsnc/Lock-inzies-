@@ -431,7 +431,7 @@ void skills() {
     cascadeDown(100); 
     pros::delay(100); 
     clawy.set_value(true); 
-    pros::delay(100); 
+    pros::delay(85); 
     //Back out of allinece goal
     chassis.turnToPoint(3.5, 11, 200, {.forwards = true}, false);
     chassis.moveToPoint(3.5, 11, 500, {.forwards = true,.minSpeed=40}, false);
@@ -442,9 +442,10 @@ void skills() {
     // second pin
 	chassis.turnToPoint(19.7,33.7, 300, {.forwards = false}, false);
     chassis.turnToPoint(19.7,33.7, 400, {.forwards = false}, true);
-    chassis.moveToPoint(19.7,33.7, 1000, {.forwards = false,.maxSpeed = 65}, false);
+    chassis.moveToPoint(19.7,33.7, 800, {.forwards = false,.maxSpeed = 65}, false);
+    //while(closed == false) {move(-15,0,0,25);}
     clawy.set_value(false); 
-    pros::delay(100); 
+    pros::delay(300); 
     
     cascadeTo(375);
     AC = false;
@@ -468,11 +469,11 @@ void skills() {
 
     //go to third pin
     AC = true;
-    max = 65; 
+    max = 68; 
     cascadeTo(0,false);
-    chassis.turnToPoint(44.5,13.7, 200, {.forwards = false}, false);
-    chassis.turnToPoint(44.5,13.7, 400, {.forwards = false}, true);
-    chassis.moveToPoint(44.5,13.7, 1300, {.forwards = false,.maxSpeed = 50}, false);
+    chassis.turnToPoint(44,13.2, 180, {.forwards = false}, false);
+    chassis.turnToPoint(44,13.2, 400, {.forwards = false}, true);
+    chassis.moveToPoint(44,13.2, 1200, {.forwards = false,.maxSpeed = 50}, false);
     clawy.set_value(false); 
     
     
@@ -489,17 +490,17 @@ void skills() {
     cascadeDown(200); 
     pros::delay(100); 
     clawy.set_value(true); 
-    pros::delay(200); 
+    pros::delay(180); 
     
     // back out of goal 
     
 
-    chassis.turnToPoint(59,13, 700, {.forwards = true}, false);
+    chassis.turnToPoint(59,13, 600, {.forwards = true}, false);
     chassis.turnToPoint(59,13, 400, {.forwards = true}, true);
     chassis.moveToPoint(59,13, 700, {.forwards = true}, false);
     
     //align for reset
-    move(60,0,0,300);
+    move(60,0,0,150);
 	chassis.waitUntilDone();
     pros::delay(100);
 
@@ -529,7 +530,7 @@ void skills() {
     move(-30,0,0,300);
     chassis.waitUntilDone(); 
     // Score first load
-    cascadeDown(100); 
+    cascadeDown(150); 
     pros::delay(100); 
     clawy.set_value(true); 
     pros::delay(200); 
@@ -541,11 +542,11 @@ void skills() {
 
 
     // back out of goal
-    chassis.turnToPoint(133,23, 700, {.forwards = true,.minSpeed=40}, false);
+    chassis.turnToPoint(133,23, 550, {.forwards = true,.minSpeed=40}, false);
     chassis.turnToPoint(133,23, 400, {.forwards = true}, true);
-    chassis.moveToPoint(133,23, 1000, {.forwards = true}, false);
+    chassis.moveToPoint(133,23, 900, {.forwards = true}, false);
     //align for reset
-    move(60,0,0,300);
+    move(60,0,0,150);
 	chassis.waitUntilDone();
     pros::delay(100);
     skillsreset(100);
@@ -588,12 +589,12 @@ void skills() {
     
     // align for reset
     
-    move(60,0,0,300);
+    move(60,0,0,200);
 	chassis.waitUntilDone();
     
     skillsreset(100);
     
-    //go to get third load
+    //go to get pin load
     chassis.moveToPoint(131,25, 200, {.forwards = true}, false);
     cascadeTo(0,false);
     chassis.turnToPoint(129.5,7.9, 700, {.forwards = false}, false);
@@ -608,10 +609,12 @@ void skills() {
     
     
 
-    //back out of loader    
+    //back out of pin load
     chassis.turnToPoint(130,23.5, 350, {.forwards = true}, true);
     chassis.moveToPoint(130,23.5, 1000, {.forwards = true}, false);
     cascadeTo(300,false);
+
+
 
     chassis.turnToPoint(123.5,37.5, 700, {.forwards = false}, false);
     chassis.turnToPoint(123.5,37.5, 300, {.forwards = false}, true);
@@ -621,16 +624,22 @@ void skills() {
     cascadeDown(200); 
     move(20,0,0,150);
     
+    //score
     clawy.set_value(true); 
     pros::delay(100); 
 
-    chassis.turnToPoint(128.5,30.20, 300, {.forwards = true}, true);
-    chassis.moveToPoint(128.5,30.20, 1000, {.forwards = true,.minSpeed = 40}, false);
+
+    //move back to loader 2x2 
+    chassis.turnToPoint(125.5,30.20, 300, {.forwards = true}, true);
+    chassis.moveToPoint(125.5,30.20, 1000, {.forwards = true,.minSpeed = 40}, false);
     cascadeTo(0,false);
-    chassis.turnToPoint(128.42,10, 700, {.forwards = false}, false);
-    chassis.turnToPoint(128.42,10, 350, {.forwards = false}, true);
-    chassis.moveToPoint(128.42,10, 1200, {.forwards = false,.maxSpeed = 60}, false);
+
     
+    chassis.turnToPoint(126.42,10, 700, {.forwards = false}, false);
+    chassis.turnToPoint(126.42,10, 350, {.forwards = false}, true);
+    chassis.moveToPoint(126.42,10, 1200, {.forwards = false,.maxSpeed = 60}, false);
+    
+    //clamping motion 
     move(-40,0,0,400);
     chassis.waitUntilDone(); 
     clawy.set_value(false); 
@@ -639,26 +648,30 @@ void skills() {
     move(-40,0,0,300);
     
     chassis.turnToPoint(130,23.5, 350, {.forwards = true}, true);
-    chassis.moveToPoint(130,23.5, 1200, {.forwards = true}, false);
+    chassis.moveToPoint(130,23.5, 1000, {.forwards = true}, false);
     cascadeUp(300,false); 
 
+    //go to goal
     chassis.turnToPoint(120,46, 700, {.forwards = false}, false);
     chassis.turnToPoint(120,46, 400, {.forwards = false}, true);
     chassis.moveToPoint(120,46, 1400, {.forwards = false,.minSpeed = 60}, false);
     move(-30,0,0,300);
     cascadeDown(200);
     pros::delay(100); 
+
+    //scoring 2x2
     clawy.set_value(true); 
     pros::delay(200); 
 
 
+    //back out of goal
     chassis.turnToPoint(126.8,36.60, 300, {.forwards = true}, true);
     chassis.moveToPoint(126.8,36.60, 1000, {.forwards = true,.minSpeed = 40}, false);
     cascadeTo(0,false);
-
-    chassis.turnToPoint(126,14.2, 700, {.forwards = false}, false);
-    chassis.turnToPoint(126,14.2, 350, {.forwards = false}, true);
-    chassis.moveToPoint(126,14.2, 1200, {.forwards = false,.maxSpeed = 60}, false);
+    //go into loader to get 2x3
+    chassis.turnToPoint(124,14.2, 700, {.forwards = false}, false);
+    chassis.turnToPoint(124,14.2, 350, {.forwards = false}, true);
+    chassis.moveToPoint(124,14.2, 1200, {.forwards = false,.maxSpeed = 60}, false);
     
     move(-40,0,0,400);
     chassis.waitUntilDone(); 
@@ -666,30 +679,41 @@ void skills() {
     move(-40,0,0,300);
     move(40,0,0,200);
     move(-40,0,0,300);
+    //back out of loader after getting 2x3
     chassis.turnToPoint(130,23.5, 350, {.forwards = true}, true);
     chassis.moveToPoint(130,23.5, 1200, {.forwards = true}, false);
     cascadeTo(700,false);
 
-    chassis.turnToPoint(117,47, 700, {.forwards = false}, false);
-    chassis.turnToPoint(117,47, 400, {.forwards = false}, true);
-    chassis.moveToPoint(117,47, 1400, {.forwards = false,.minSpeed = 60}, false);
-    move(-30,0,0,300);
+    //go to goal after getting 2x3
+    chassis.turnToPoint(116.5,47, 700, {.forwards = false}, false);
+    chassis.turnToPoint(116.5,47, 400, {.forwards = false}, true);
+    chassis.moveToPoint(116.5,47, 1400, {.forwards = false,.minSpeed = 60}, false);
+
+    //score
+    move(-30,0,0,150);
+    pros::delay(100); 
     cascadeDown(200);
     pros::delay(100); 
     clawy.set_value(true); 
     pros::delay(200); 
-    biasedSwing(127, -40, 600);
-    chassis.turnToPoint(123.6,65.43, 400, {.forwards = true}, false);
-    chassis.turnToPoint(123.6,65.43, 500, {.forwards = true}, true);
-    chassis.moveToPoint(123.6,65.43, 1400, {.forwards = true,.minSpeed = 60}, false);
-    biasedSwing(0, 127, 600);
-    move(60,0,0,300);
+    //go to toggle 
+
+    //back out of goal
+    chassis.turnToPoint(118.76,45.87, 300, {.forwards = true}, true);
+    chassis.moveToPoint(118.76,45.87,  1000, {.forwards = true,.minSpeed = 40}, false);
+    cascadeTo(0,false);
+
+    chassis.turnToHeading(0,500); 
+
+    chassis.turnToPoint(121.53, 63.40, 300, {}, true); 
+    chassis.moveToPoint(121.53, 63.40, 600, {.minSpeed=90}, false); 
+
+    biasedSwing(-10,127,600); 
+
+    move(50,0,0,600); 
+
     spin(650);
-    move(-127,0,0,850);
-
-
-
-
+    move(-127,0,0,850); 
     
 }
 
