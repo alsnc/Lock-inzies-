@@ -123,6 +123,8 @@ bool wedgeDown = false;
 
 bool clawPressedLast = false;
 bool wedgePressedLast = false;
+bool clawActionRunning = false;
+
 
 // ==========================================
 // LCD / CONTROLLER DISPLAY
@@ -258,16 +260,27 @@ void opcontrol() {
         // --------------------------
 
         bool clawPressed = controller.get_digital(
-            pros::E_CONTROLLER_DIGITAL_L1
-        );
+    pros::E_CONTROLLER_DIGITAL_L1
+);
 
-        if (clawPressed && !clawPressedLast) {
-            clawOpen = !clawOpen;
-            clawy.set_value(!clawOpen);
-        }
+if (clawPressed && !clawPressedLast) {
+    clawOpen = !clawOpen;
+    clawy.set_value(!clawOpen);
 
-        clawPressedLast = clawPressed;
+    if (!clawOpen && !clawActionRunning) {
+        clawActionRunning = true;
 
-        pros::delay(20);
+        pros::Task([=]() {
+            pros::delay(100);
+
+            cascade.move(100);
+            pros::delay(75);
+
+            clawActionRunning = false;
+        });
+    }
+}
+
+clawPressedLast = clawPressed;
     }
 }
