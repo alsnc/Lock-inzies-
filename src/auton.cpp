@@ -220,31 +220,41 @@ void allenAuton()
     //align to wall pin #1
     //delays so yoga doesn't yell at me
     chassis.moveToPoint(8, 13, 450, {.minSpeed=100}, false);
+    
     close();
     pros::delay(200);
     cascadeTo(0);
-    chassis.turnToPoint(16.3, -3, 650, {.forwards = false}, true);
-    chassis.moveToPoint(15, -3, 650, {.forwards = false}, false);
+    chassis.turnToPoint(14.5, -3, 650, {.forwards = false}, true);
+    chassis.moveToPoint(14.5, -3, 650, {.forwards = false}, false);
+    
     pros::delay(300);
     open();
-    chassis.waitUntilDone();
+    
+    //chassis.waitUntilDone();
     //chassis.moveToPoint(25, 0.2, 500, {.forwards = false,.maxSpeed = 40}, false);
 
     //weirdos movement to grab pin
     biasedSwing(-75, -30, 750);
     pros::delay(100);
-    move(-30, 0, 250);
+    
+    
     close();
-    pros::delay(300);
-    cascadeUp(350);
-    pros::delay(200);
+    move(-80, 0,0,200);
+    open();
+    move(-80, 0,0,100);
+    close();
+    
+    move(-80, 0,0,400);
+    cascadeUp(150,true);
+    cascadeUp(150,false);
+    
 
     //back up to align to goal
-    chassis.turnToPoint(34, 0, 500, {}, true);
-    chassis.moveToPoint(31, .5, 500, {.minSpeed=50}, false);
+    chassis.turnToPoint(38, 0, 500, {}, true);
+    chassis.moveToPoint(38, 0, 500, {.minSpeed=50}, false);
     //move to goal
-    chassis.turnToPoint(26, 12, 500, {.forwards=false}, true);
-    chassis.moveToPoint(26, 12, 500, {.forwards = false, .minSpeed = 50}, false);
+    chassis.turnToPoint(27, 13, 500, {.forwards=false}, true);
+    chassis.moveToPoint(27, 13, 500, {.forwards = false, .minSpeed = 50}, false);
 
     //score wall pin
     move(-20,0,0,250);
@@ -254,28 +264,32 @@ void allenAuton()
 
 
     //back up from goal
-    chassis.turnToPoint(36.5, 2, 500, {}, true);
-    chassis.moveToPoint(36.5, 2, 500, {}, false);
-    cascadeTo(0);
+    chassis.turnToPoint(34, 0, 500, {}, true);
+    chassis.moveToPoint(31, .5, 500, {.minSpeed=50}, false);
+    cascadeTo(0,false);
 
     //grab close pin
     AC = true;
     max = 65; 
 
-    chassis.turnToPoint(45.5, 18, 500, {.forwards = false, .minSpeed = 50}, true);
-    chassis.moveToPoint(46, 19.5, 500, {.forwards = false, .maxSpeed = 50}, false);
-    while(closed == false) {move(-20,0,0,50);}
-    pros::delay(300);
+    chassis.turnToPoint(48.3, 14, 500, {.forwards = false, .minSpeed = 50}, true);
+    chassis.moveToPoint(48.2, 14, 500, {.forwards = false, .maxSpeed = 50}, false);
+    //chassis.turnToPoint(45.5, 18, 500, {.forwards = false, .minSpeed = 50}, true);
+    //chassis.moveToPoint(46, 19.5, 500, {.forwards = false, .maxSpeed = 50}, false);
+    // while(closed == false) {move(-20,0,0,50);}
+
+
+    pros::delay(100);
     cascadeUp(200);
 
     //go to goal
     cascadeUp(200, false);
-    chassis.turnToPoint(45, 34.4, 500, {.forwards = false}, true);
-    chassis.moveToPoint(45, 39, 500, {.forwards=false, .minSpeed = 60}, false);
+    chassis.turnToPoint(46.32, 32.5, 500, {.forwards = false}, true);
+    chassis.moveToPoint(46.32, 32.5, 600, {.forwards=false, .minSpeed = 70}, false);
 
     //score fourth pin
     AC = false;
-    move(-20,0,0,250);
+    move(-30,0,0,250);
     pros::delay(250);
     cascadeDown(100); 
     open();
@@ -294,7 +308,14 @@ void allenAuton()
     chassis.moveToPoint(29.4, 39, 500, {.forwards=false}, false);
     while(closed == false) {move(-30,0,0,50);} //picking up the pin
     pros::delay(300);
-    cascadeUp(200);
+    cascadeUp(400,false);
+    chassis.turnToPoint(-8, 20.14, 700, {.forwards = false}, false);
+    chassis.moveToPoint(-8, 20.14, 1000, {.forwards=false, .minSpeed = 70}, false);
+    AC = false;
+    move(-30,0,0,250);
+    cascadeDown(100); 
+    pros::delay(200);
+    open();
 }
 
 void doubleWallPin()
