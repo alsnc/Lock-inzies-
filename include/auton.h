@@ -14,7 +14,7 @@ void passiveFar();
 
 void awp(); 
 
-void cascadeUp(int time); 
+void cascadeUp(int time, bool wait = true); 
 void cascadeDown(int time); 
 void autoclamp(void*);
 extern bool AC; 

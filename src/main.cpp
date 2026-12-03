@@ -96,7 +96,7 @@ lemlib::ControllerSettings angular(
 );
 
 lemlib::ExpoDriveCurve throttle(3, 10, 1.019);
-lemlib::ExpoDriveCurve steer(1, 10, 1);
+lemlib::ExpoDriveCurve steer(1, 5, 1.02);
 
 lemlib::Chassis chassis(
     drivetrain,
@@ -191,15 +191,17 @@ void autonomous() {
 // DRIVER CONTROL
 // ==========================================
 
+void uppy()
+{
+    pros::delay(100);
+    cascadeUp(250);
+}
+
 void opcontrol() {
     leftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
     rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 
     while (true) {
-
-        // --------------------------
-        // DRIVE
-        // --------------------------
 
         int leftY = controller.get_analog(
             pros::E_CONTROLLER_ANALOG_LEFT_Y
@@ -210,10 +212,6 @@ void opcontrol() {
         );
 
         chassis.arcade(leftY, rightX);
-
-        // --------------------------
-        // CASCADE & TOGGLE
-        // --------------------------
 
         bool cascadeUp = controller.get_digital(
             pros::E_CONTROLLER_DIGITAL_R1
@@ -240,10 +238,6 @@ void opcontrol() {
             toggle.move(toggleReverse ? -127 : 0);
         }
 
-        // --------------------------
-        // WEDGE PNEUMATIC
-        // --------------------------
-
         bool wedgePressed = controller.get_digital(
             pros::E_CONTROLLER_DIGITAL_RIGHT
         );
@@ -255,32 +249,29 @@ void opcontrol() {
 
         wedgePressedLast = wedgePressed;
 
-        // --------------------------
-        // CLAW PNEUMATIC
-        // --------------------------
+        bool clawPressed = controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1);
 
-        bool clawPressed = controller.get_digital(
-    pros::E_CONTROLLER_DIGITAL_L1
-);
+        if (clawPressed && !clawPressedLast) {
+            clawOpen = !clawOpen;
+            clawy.set_value(!clawOpen);
+            if (clawOpen == false)
+            {
+                pros::Task moveCascade(uppy);
+            }
+            // if (!clawOpen && !clawActionRunning) {
+            //     clawActionRunning = true;
 
-if (clawPressed && !clawPressedLast) {
-    clawOpen = !clawOpen;
-    clawy.set_value(!clawOpen);
+            //     pros::Task([=]() {
+            //         pros::delay(100);
 
-    if (!clawOpen && !clawActionRunning) {
-        clawActionRunning = true;
+            //         cascade.move(100);
+            //         pros::delay(75);
 
-        pros::Task([=]() {
-            pros::delay(100);
+            //         clawActionRunning = false;
+            //     });
+            // }
+        }
 
-            cascade.move(100);
-            pros::delay(75);
-
-            clawActionRunning = false;
-        });
-    }
-}
-
-clawPressedLast = clawPressed;
+        clawPressedLast = clawPressed;
     }
 }
