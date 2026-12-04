@@ -1,6 +1,7 @@
 #include "main.h"
 #include "auton.h"
 #include "lemlib/api.hpp"
+#include "pros/misc.h"
 
 #include <cmath>
 #include <cstddef>
@@ -99,7 +100,7 @@ lemlib::ControllerSettings angular(
 );
 
 lemlib::ExpoDriveCurve throttle(3, 10, 1.019);
-lemlib::ExpoDriveCurve steer(1, 5, 1.02);
+lemlib::ExpoDriveCurve steer(1, 10, 1);
 
 lemlib::Chassis chassis(
     drivetrain,
@@ -185,10 +186,12 @@ void autonomous() {
     leftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 
-	//allenAuton();
-    //doubleWallPin();
+	//allenAutonOneGoal();
+    //allenAuton();
+    doubleWallPin();
     //skills();
-    fourpinclose();
+    //skillsBeg();
+    // BAD fourpinclose();
 }
 
 // ==========================================
@@ -205,6 +208,7 @@ void opcontrol() {
     leftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
     rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
     clawy.set_value(true);
+    pros::Task autoclampTask(autoclamp, nullptr);
     while (true) {
 
         int leftY = controller.get_analog(
@@ -228,6 +232,16 @@ void opcontrol() {
         bool toggleReverse = controller.get_digital(
             pros::E_CONTROLLER_DIGITAL_L2
         );
+
+        if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN))
+        {
+            AC = true;
+            max = 50;
+        }
+        else
+        {
+            AC = false;
+        }
 
         if (cascadeUp) {
             cascade.move(127);
@@ -258,22 +272,6 @@ void opcontrol() {
         if (clawPressed && !clawPressedLast) {
             clawOpen = !clawOpen;
             clawy.set_value(!clawOpen);
-            // if (clawOpen == false)
-            // {
-            //     pros::Task moveCascade(uppy);
-            // }
-            // if (!clawOpen && !clawActionRunning) {
-            //     clawActionRunning = true;
-
-            //     pros::Task([=]() {
-            //         pros::delay(100);
-
-            //         cascade.move(100);
-            //         pros::delay(75);
-
-            //         clawActionRunning = false;
-            //     });
-            // }
         }
 
         clawPressedLast = clawPressed;
