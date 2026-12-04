@@ -749,6 +749,83 @@ void skillsBeg()
     pros::delay(150); 
 }
 
+void oneSideWallPin()
+{
+    //setup
+    chassis.setPose(0,0,180); 
+    open();
+    
+    pros::Task autoclampTask(autoclamp, nullptr);
+
+    //spin toggle
+    spin(650);
+    
+    //lift up cascade
+    cascadeTo(400,false);
+
+    //move to score preload
+    chassis.moveToPoint(0,6.5,500,{.forwards = false, .minSpeed = 90}, true);
+    pros::delay(200);
+    chassis.turnToPoint(15.5, 18, 500, {.forwards = false,.minSpeed = 50}, true);
+    chassis.moveToPoint(18, 18, 600, {.forwards = false,.minSpeed=50}, false);
+    // //Back up into goal
+    pros::delay(100);
+    move(-20,0,0,100);
+    // pros::delay(100);
+
+    //Score preload
+    //cascadeTo(35);
+    pros::delay(250);
+    cascadeDown(200);
+    pros::delay(100);
+    open();
+    pros::delay(200);
+
+    //align to wall pin #1
+    
+    chassis.moveToPoint(8, 13, 400, {.minSpeed=80}, false);
+    close();
+    pros::delay(200);
+    cascadeTo(5,false);
+    chassis.turnToPoint(17, -3, 450, {.forwards = false}, true);
+    chassis.moveToPoint(17, -3, 550, {.forwards = false}, false);
+
+    
+    chassis.waitUntilDone();
+    
+    //weirdos movement to grab pin
+    biasedSwing(-75, -30, 200);
+    
+    open();
+    biasedSwing(-75, -30, 550);
+    
+    move(-65, 0,0,300); //change to like -30 if no vert
+
+    close();
+    move(-65, 0,0,200);
+    resetXYBackRight(100);
+    pros::delay(150);
+    cascadeTo(125, true);
+    //cascadeUp(150,true);
+
+    //back to goal
+    chassis.turnToHeading(290,400,{.minSpeed = 60}, false); 
+    chassis.turnToPoint(72, 19, 450,{},true);
+    chassis.moveToPoint(72, 19, 750, {.minSpeed = 60}, false);
+    cascadeTo(540, false);
+    //cascadeUp(300, false); 
+
+    // //align to goal
+    chassis.turnToPoint(95, 22, 300, {.forwards = false}, false);
+    chassis.turnToPoint(95, 22, 300, {.forwards = false}, true);
+    
+    chassis.moveToPoint(95, 22, 600, {.forwards = false, .minSpeed=30}, false);
+    pros::delay(400);
+    move(-30, 0, 0, 300);
+    pros::delay(300);
+    cascadeTo(180);
+}
+
 void doubleWallPin()
 {
    //setup
@@ -766,7 +843,7 @@ void doubleWallPin()
     chassis.moveToPoint(0,6.5,500,{.forwards = false, .minSpeed = 90}, true);
     pros::delay(200);
     chassis.turnToPoint(15.5, 18, 500, {.forwards = false,.minSpeed = 50}, true);
-    chassis.moveToPoint(15.5, 18, 600, {.forwards = false,.minSpeed=80}, false);
+    chassis.moveToPoint(15.5, 18, 600, {.forwards = false,.minSpeed=60}, false);
     // //Back up into goal
     pros::delay(100);
     move(-20,0,0,100);
@@ -792,8 +869,6 @@ void doubleWallPin()
     
     chassis.waitUntilDone();
     
-
-
     //weirdos movement to grab pin
     biasedSwing(-75, -30, 200);
     
@@ -816,10 +891,10 @@ void doubleWallPin()
     cascadeUp(300, false); 
     // //align to goal
     
-    chassis.turnToPoint(91, 19, 300, {.forwards = false}, false);
-    chassis.turnToPoint(91, 19, 300, {.forwards = false}, true);
+    chassis.turnToPoint(91, 21, 300, {.forwards = false}, false);
+    chassis.turnToPoint(91, 21, 300, {.forwards = false}, true);
     
-    chassis.moveToPoint(91, 19, 600, {.forwards = false, .minSpeed=60}, false);
+    chassis.moveToPoint(91, 21, 600, {.forwards = false, .minSpeed=60}, false);
 
     // // //score second pin
     pros::delay(100);
@@ -861,7 +936,7 @@ void doubleWallPin()
 
     //back to goal (mirrored)
 
-    chassis.turnToHeading(55,200,{.minSpeed = 70}, false); 
+    chassis.turnToHeading(70,200,{.minSpeed = 70}, false); 
     chassis.turnToPoint(67, 21.13, 450,{},true);
     chassis.moveToPoint(67, 21.13, 750, {.minSpeed = 60}, false);
     cascadeUp(300, false); //prev 350

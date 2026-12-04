@@ -188,10 +188,11 @@ void autonomous() {
 
 	//allenAutonOneGoal();
     //allenAuton();
-    doubleWallPin();
+    //doubleWallPin();
     //skills();
     //skillsBeg();
     // BAD fourpinclose();
+    oneSideWallPin();
 }
 
 // ==========================================

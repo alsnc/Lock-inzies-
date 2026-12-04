@@ -27,4 +27,5 @@ void allenAuton();
 void allenAutonOneGoal();
 void fourpinclose();
 void skillsBeg();
+void oneSideWallPin();
 
