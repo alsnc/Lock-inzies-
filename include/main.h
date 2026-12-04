@@ -106,6 +106,8 @@ extern pros::adi::DigitalOut wedge;
 
 extern pros::Distance frontDistance;
 extern pros::Distance rightDistance;
+extern pros::Distance backDistance;
+extern pros::Distance leftDistance;
 extern pros::Distance clampie;
 
 // LemLib chassis

@@ -18,6 +18,8 @@ pros::adi::DigitalOut clawy('G');
 
 pros::Distance frontDistance(20);
 pros::Distance rightDistance(15);
+pros::Distance backDistance(4);
+pros::Distance leftDistance(5);
 
 
 
@@ -48,6 +50,7 @@ lemlib::TrackingWheel horizontal_tracking_wheel(
     lemlib::Omniwheel::NEW_2,
     5.25
 );
+
 
 lemlib::OdomSensors sensors(
     nullptr,
@@ -118,7 +121,7 @@ pros::Motor toggle(9);
 // GLOBAL STATES
 // ==========================================
 
-bool clawOpen = false;
+bool clawOpen = true;
 bool wedgeDown = false;
 
 bool clawPressedLast = false;
@@ -183,24 +186,25 @@ void autonomous() {
     rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 
 	//allenAuton();
-    doubleWallPin();
+    //doubleWallPin();
     //skills();
+    fourpinclose();
 }
 
 // ==========================================
 // DRIVER CONTROL
 // ==========================================
 
-void uppy()
-{
-    pros::delay(100);
-    cascadeUp(250);
-}
+// void uppy()
+// {
+//     pros::delay(100);
+//     cascadeUp(250);
+// }
 
 void opcontrol() {
     leftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
     rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
-
+    clawy.set_value(true);
     while (true) {
 
         int leftY = controller.get_analog(
@@ -226,12 +230,12 @@ void opcontrol() {
         );
 
         if (cascadeUp) {
-            cascade.move(100);
+            cascade.move(127);
             toggle.move(127);
         }
         else if (cascadeDown) {
             cascade.move(-100);
-            toggle.move(-127);
+            toggle.move(-100);
         }
         else {
             cascade.move(0);
@@ -254,10 +258,10 @@ void opcontrol() {
         if (clawPressed && !clawPressedLast) {
             clawOpen = !clawOpen;
             clawy.set_value(!clawOpen);
-            if (clawOpen == false)
-            {
-                pros::Task moveCascade(uppy);
-            }
+            // if (clawOpen == false)
+            // {
+            //     pros::Task moveCascade(uppy);
+            // }
             // if (!clawOpen && !clawActionRunning) {
             //     clawActionRunning = true;
 
