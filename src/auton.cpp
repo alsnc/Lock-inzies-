@@ -776,6 +776,7 @@ void doubleWallPin()
     //cascadeTo(35);
     
     cascadeDown(250);
+    pros::delay(100);
     open();
     pros::delay(100);
 
@@ -810,8 +811,8 @@ void doubleWallPin()
     //back to goal
 
     chassis.turnToHeading(290,400,{.minSpeed = 60}, false); 
-    chassis.turnToPoint(75, 21.13, 450,{},true);
-    chassis.moveToPoint(75, 21.13, 750, {.minSpeed = 60}, false);
+    chassis.turnToPoint(73, 21.13, 450,{},true);
+    chassis.moveToPoint(73, 21.13, 750, {.minSpeed = 60}, false);
     cascadeUp(300, false); 
     // //align to goal
     
