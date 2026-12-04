@@ -696,7 +696,7 @@ void skillsBeg()
 
     cascadeTo(0,false);
     AC = true;
-    max = 65; 
+    max = 55; 
     // second pin
     chassis.turnToPoint(22.7,36.7, 350, {.forwards = false}, false); //prev 300
     chassis.turnToPoint(22.7,36.7, 400, {.forwards = false}, true);
@@ -769,12 +769,12 @@ void doubleWallPin()
     chassis.moveToPoint(15.5, 18, 600, {.forwards = false,.minSpeed=80}, false);
     // //Back up into goal
     pros::delay(100);
-    move(-10,0,0,100);
+    move(-20,0,0,100);
     // pros::delay(100);
 
     //Score preload
     //cascadeTo(35);
-    pros::delay(100);
+    
     cascadeDown(250);
     open();
     pros::delay(100);
@@ -810,15 +810,15 @@ void doubleWallPin()
     //back to goal
 
     chassis.turnToHeading(290,400,{.minSpeed = 60}, false); 
-    chassis.turnToPoint(70, 21.13, 450,{},true);
-    chassis.moveToPoint(70, 21.13, 750, {.minSpeed = 60}, false);
-    cascadeUp(250, false); //prev 300
+    chassis.turnToPoint(75, 21.13, 450,{},true);
+    chassis.moveToPoint(75, 21.13, 750, {.minSpeed = 60}, false);
+    cascadeUp(300, false); 
     // //align to goal
     
-    chassis.turnToPoint(93.7, 19, 300, {.forwards = false}, false);
-    chassis.turnToPoint(93.7, 19, 300, {.forwards = false}, true);
+    chassis.turnToPoint(91, 19, 300, {.forwards = false}, false);
+    chassis.turnToPoint(91, 19, 300, {.forwards = false}, true);
     
-    chassis.moveToPoint(93.7, 19, 600, {.forwards = false, .minSpeed=60}, false);
+    chassis.moveToPoint(91, 19, 600, {.forwards = false, .minSpeed=60}, false);
 
     // // //score second pin
     pros::delay(100);
@@ -860,9 +860,9 @@ void doubleWallPin()
 
     //back to goal (mirrored)
 
-    chassis.turnToHeading(55,200,{.minSpeed = 60}, false); 
-    chassis.turnToPoint(65, 21.13, 450,{},true);
-    chassis.moveToPoint(65, 21.13, 750, {.minSpeed = 60}, false);
+    chassis.turnToHeading(55,200,{.minSpeed = 70}, false); 
+    chassis.turnToPoint(67, 21.13, 450,{},true);
+    chassis.moveToPoint(67, 21.13, 750, {.minSpeed = 60}, false);
     cascadeUp(300, false); //prev 350
     // //align to goal
 
