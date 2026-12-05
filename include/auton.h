@@ -18,7 +18,9 @@ void cascadeUp(int time, bool wait = true);
 void cascadeDown(int time); 
 void autoclamp(void*);
 extern bool AC; 
+void open();
 extern int max;
+extern bool closed;
 
 void biasedSwing(int rightSpeed, int leftSpeed, int time);
 
@@ -28,4 +30,8 @@ void allenAutonOneGoal();
 void fourpinclose();
 void skillsBeg();
 void oneSideWallPin();
+void farSidePreload();
+void wrongAllenAuton();
+
+void searchPin(int range, int max, int timeout);
 

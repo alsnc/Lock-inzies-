@@ -1,6 +1,7 @@
 #include "main.h"
 #include "auton.h"
 #include "lemlib/api.hpp"
+#include "pros/adi.hpp"
 #include "pros/misc.h"
 
 #include <cmath>
@@ -16,6 +17,7 @@ pros::Controller controller(pros::E_CONTROLLER_MASTER);
 pros::Distance clampie (11);
 pros::adi::DigitalOut wedge('H');
 pros::adi::DigitalOut clawy('G');
+pros::adi::DigitalOut toggleToucher('D'); //y, activated is when piston is deactivated
 
 pros::Distance frontDistance(20);
 pros::Distance rightDistance(15);
@@ -121,12 +123,14 @@ pros::Motor toggle(9);
 // ==========================================
 // GLOBAL STATES
 // ==========================================
-
+//wedge, toggle
 bool clawOpen = true;
-bool wedgeDown = false;
+bool wedgeDown = true;
+bool toggleTouched = true; //piston activated
 
 bool clawPressedLast = false;
 bool wedgePressedLast = false;
+bool togglePressedLast = false;
 bool clawActionRunning = false;
 
 
@@ -140,6 +144,7 @@ void screen() {
 
         controller.print(0, 0, "X: %.2f | Y: %.2f", pose.x, pose.y);
         pros::lcd::print(1, "Heading: %.2f", pose.theta);
+        pros::lcd::print(2, "Distance Clampie: %d", clampie.get());
 
        //controller.print(0, 0, "Angle: %.1f", pose.theta);
 
@@ -163,7 +168,7 @@ void initialize() {
     rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
     cascade.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 
-    pros::delay(3000);
+    pros::delay(2000);
 
     pros::Task screenTask(screen);
 
@@ -186,13 +191,15 @@ void autonomous() {
     leftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 
+    //farSidePreload(); BAD
 	//allenAutonOneGoal();
     //allenAuton();
-    //doubleWallPin();
+    //wrongAllenAuton();
+    doubleWallPin();
     //skills();
     //skillsBeg();
     // BAD fourpinclose();
-    oneSideWallPin();
+    //oneSideWallPin();
 }
 
 // ==========================================
@@ -208,7 +215,7 @@ void autonomous() {
 void opcontrol() {
     leftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
     rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
-    clawy.set_value(true);
+    clawy.set_value(false); //CHANGE DEPENDING ON WHAT THEY WANT
     pros::Task autoclampTask(autoclamp, nullptr);
     while (true) {
 
@@ -238,6 +245,8 @@ void opcontrol() {
         {
             AC = true;
             max = 50;
+
+            if (closed) clawOpen = true; //clawOPen is opposite
         }
         else
         {
@@ -249,8 +258,16 @@ void opcontrol() {
             toggle.move(127);
         }
         else if (cascadeDown) {
-            cascade.move(-100);
-            toggle.move(-100);
+            if (clawOpen) //i think claw open = true when claw is close ;-;
+            {
+                cascade.move(-50);
+                toggle.move(-50);
+            }
+            else
+            {
+                cascade.move(-100);
+                toggle.move(-100);
+            }
         }
         else {
             cascade.move(0);
@@ -276,5 +293,14 @@ void opcontrol() {
         }
 
         clawPressedLast = clawPressed;
+
+        bool togglePressed = controller.get_digital(pros::E_CONTROLLER_DIGITAL_Y);
+
+        if (togglePressed && !togglePressedLast) {
+            toggleTouched = !toggleTouched;
+            toggleToucher.set_value(!toggleTouched);
+        }
+
+        togglePressedLast = togglePressed;
     }
 }
