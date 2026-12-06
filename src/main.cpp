@@ -193,9 +193,10 @@ void autonomous() {
 
     //farSidePreload(); BAD
 	//allenAutonOneGoal();
-    //allenAuton();
+    //allenAutonthreepingoal();
+    allenAuton();
     //wrongAllenAuton();
-    doubleWallPin();
+    //doubleWallPin();
     //skills();
     //skillsBeg();
     // BAD fourpinclose();

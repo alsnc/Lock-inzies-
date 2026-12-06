@@ -32,6 +32,7 @@ void skillsBeg();
 void oneSideWallPin();
 void farSidePreload();
 void wrongAllenAuton();
+void allenAutonthreepingoal();
 
 void searchPin(int range, int max, int timeout);
 
