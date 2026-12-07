@@ -33,6 +33,7 @@ void oneSideWallPin();
 void farSidePreload();
 void wrongAllenAuton();
 void allenAutonthreepingoal();
-
+void farDoubleWallPin(); 
 void searchPin(int range, int max, int timeout);
+void flippedAllenAuton(); 
 
