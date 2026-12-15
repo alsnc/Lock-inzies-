@@ -92,6 +92,11 @@ void opcontrol(void);
 extern pros::MotorGroup leftMotors;
 extern pros::MotorGroup rightMotors;
 
+extern pros::Rotation vertical_encoder; 
+extern pros::Rotation horizontal_encoder; 
+
+
+
 // Mechanism motors
 extern pros::MotorGroup lift_motors;
 extern pros::MotorGroup cascade;
@@ -103,6 +108,8 @@ extern pros::Controller controller;
 // Pneumatics and sensors
 extern pros::adi::DigitalOut clawy;
 extern pros::adi::DigitalOut wedge;
+extern pros::adi::DigitalOut centipede;
+
 
 extern pros::Distance frontDistance;
 extern pros::Distance rightDistance;

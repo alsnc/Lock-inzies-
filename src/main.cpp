@@ -14,9 +14,10 @@
 
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
-pros::Distance clampie (11);
+pros::Distance clampie (12);
 pros::adi::DigitalOut wedge('H');
 pros::adi::DigitalOut clawy('G');
+pros::adi::DigitalOut centipede ('E');
 pros::adi::DigitalOut toggleToucher('D'); //y, activated is when piston is deactivated
 
 pros::Distance frontDistance(20);
@@ -47,16 +48,23 @@ pros::MotorGroup rightMotors(
 pros::Imu imu(3);
 
 pros::Rotation horizontal_encoder(-21);
+pros::Rotation vertical_encoder(16); 
 
 lemlib::TrackingWheel horizontal_tracking_wheel(
     &horizontal_encoder,
+    lemlib::Omniwheel::NEW_275,
+    5.5
+);
+
+lemlib::TrackingWheel vertical_tracking_wheel(
+    &vertical_encoder,
     lemlib::Omniwheel::NEW_2,
-    5.25
+    2.75
 );
 
 
 lemlib::OdomSensors sensors(
-    nullptr,
+    &vertical_tracking_wheel,
     nullptr,
     &horizontal_tracking_wheel,
     nullptr,
@@ -77,9 +85,9 @@ lemlib::Drivetrain drivetrain(
 // ==========================================
 
 lemlib::ControllerSettings lateral(
-    6.3,       // kP
-    0.0,      // kI
-    5,   // kD
+    6.3,    // kP
+    0.0,    // kI
+    5,      // kD
     0,      // Anti-windup
     0.5,    // Small error range
     100,    // Small error timeout
@@ -90,15 +98,15 @@ lemlib::ControllerSettings lateral(
 
 
 lemlib::ControllerSettings angular(
-    1.03,    // kP
+    1.7,   // kP //0.97
     0.00,   // kI
-    0.5,    // kD
+    8,    // kD//1.7
     3,      // Anti-windup
     0.4,    // Small error range
     500,    // Small error timeout
     1,      // Large error range
     800,    // Large error timeout
-    20       // Maximum acceleration
+    20      // Maximum acceleration
 );
 
 lemlib::ExpoDriveCurve throttle(3, 10, 1.019);
@@ -142,10 +150,11 @@ void screen() {
     while (true) {
         lemlib::Pose pose = chassis.getPose();
 
-        controller.print(0, 0, "X: %.2f | Y: %.2f", pose.x, pose.y);
+       controller.print(0, 0, "X: %.2f | Y: %.2f", pose.x, pose.y);
         pros::lcd::print(1, "Heading: %.2f", pose.theta);
         pros::lcd::print(2, "Distance Clampie: %d", clampie.get());
 
+        
        //controller.print(0, 0, "Angle: %.1f", pose.theta);
 
         pros::delay(50);
@@ -191,18 +200,21 @@ void autonomous() {
     leftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 
+   
+
+   // clawy.set_value(true);
     //farSidePreload(); BAD
 	//allenAutonOneGoal();
     //allenAutonthreepingoal();
-    //allenAuton();
+   //allenAuton();
     //wrongAllenAuton();
     //doubleWallPin();
     //farDoubleWallPin(); 
-    //skills();
+    skills();
     //skillsBeg();
     // BAD fourpinclose();
     //oneSideWallPin();
-    flippedAllenAuton();
+    //flippedAllenAuton();
 }
 
 // ==========================================
