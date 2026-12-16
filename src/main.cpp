@@ -200,7 +200,13 @@ void autonomous() {
     leftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 
-   
+    //allenAuton(); 
+   skills();
+
+    //farDoubleWallPin(); 
+
+
+
 
    // clawy.set_value(true);
     //farSidePreload(); BAD
@@ -209,8 +215,8 @@ void autonomous() {
    //allenAuton();
     //wrongAllenAuton();
     //doubleWallPin();
-    //farDoubleWallPin(); 
-    skills();
+    
+    
     //skillsBeg();
     // BAD fourpinclose();
     //oneSideWallPin();
