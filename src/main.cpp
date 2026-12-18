@@ -135,8 +135,10 @@ pros::Motor toggle(9);
 bool clawOpen = true;
 bool wedgeDown = true;
 bool toggleTouched = true; //piston activated
+bool centipedeDown = true; 
 
 bool clawPressedLast = false;
+bool centipedePressedLast = false; 
 bool wedgePressedLast = false;
 bool togglePressedLast = false;
 bool clawActionRunning = false;
@@ -200,7 +202,7 @@ void autonomous() {
     leftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 
-    //allenAuton(); 
+   // allenAuton(); 
    skills();
 
     //farDoubleWallPin(); 
@@ -237,7 +239,8 @@ void opcontrol() {
     leftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
     rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
     clawy.set_value(false); //CHANGE DEPENDING ON WHAT THEY WANT
-    pros::Task autoclampTask(autoclamp, nullptr);
+    centipede.set_value(false); // start retracted
+   // pros::Task autoclampTask(autoclamp, nullptr);
     while (true) {
 
         int leftY = controller.get_analog(
@@ -279,16 +282,10 @@ void opcontrol() {
             toggle.move(127);
         }
         else if (cascadeDown) {
-            if (clawOpen) //i think claw open = true when claw is close ;-;
-            {
-                cascade.move(-50);
-                toggle.move(-50);
-            }
-            else
-            {
-                cascade.move(-100);
-                toggle.move(-100);
-            }
+            
+            cascade.move(-127);
+            toggle.move(-127);
+            
         }
         else {
             cascade.move(0);
@@ -315,13 +312,12 @@ void opcontrol() {
 
         clawPressedLast = clawPressed;
 
-        bool togglePressed = controller.get_digital(pros::E_CONTROLLER_DIGITAL_Y);
+        // Centipede: true while Y is held, false when released
+        // If it's backwards on the robot, use: !controller.get_digital(...)
+        centipede.set_value(
+            controller.get_digital(pros::E_CONTROLLER_DIGITAL_Y)
+        );
 
-        if (togglePressed && !togglePressedLast) {
-            toggleTouched = !toggleTouched;
-            toggleToucher.set_value(!toggleTouched);
-        }
-
-        togglePressedLast = togglePressed;
+        pros::delay(20); // keeps other tasks (screen, autoclamp) running
     }
 }

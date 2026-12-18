@@ -50,6 +50,23 @@ void cascadeUp(int time, bool wait = true) {
     }
 }
 
+void cascadeDownfull(int time, bool wait = true) {
+    cascade.move(-127); 
+    toggle.move(-127);
+
+    if (wait) {
+        pros::delay(time);
+        cascade.move(0);
+        toggle.move(0);
+    }
+    else {
+        pros::Task([time]() {
+            pros::delay(time);
+            cascade.move(0);
+            toggle.move(0);
+        });
+    }
+}
 void cascadeDown(int time, bool wait = true) {
     cascade.move(-55); //prev 60
     toggle.move(-55);
@@ -330,7 +347,7 @@ void skills() {
     pros::Task autoclampTask(autoclamp, nullptr);
 
     centipede.set_value(true); 
-    // //lift up cascade
+
     cascadeTo(225,false);  //prev 225
 
     pros::delay(100); 
@@ -339,39 +356,41 @@ void skills() {
     //move to score preload
     chassis.moveToPoint(0,6.5,600,{.forwards = false, .minSpeed = 90}, true);
     pros::delay(200);
-    chassis.turnToHeading(270,500); 
-    chassis.turnToPoint(21.55, 15.82, 300, {.forwards = false,.minSpeed = 50}, true);
-    chassis.moveToPoint(21.55, 15.82, 515, {.forwards = false,.minSpeed=70}, false);
-    move(-10,0,0,100);
+    chassis.turnToHeading(270,200); 
+    chassis.turnToPoint(23.7, 16, 300, {.forwards = false,.minSpeed = 30}, true);
+    chassis.moveToPoint(23.7, 16, 300, {.forwards = false,.minSpeed=70}, false);
+    chassis.moveToPoint(23.7, 16, 300, {.forwards = false,.maxSpeed=60}, false);
+    move(-30,0,0,70);
 
     //Score preload
-    cascadeDown(250);
+    cascadeDownfull(250);
+    pros::delay(50); 
     open();
     pros::delay(300);
 
     //move out of preload
-    chassis.turnToPoint(7.57, 14.633, 300); 
-    chassis.moveToPoint(7.57, 14.633, 600); 
-    chassis.turnToHeading(214, 600);
+    chassis.turnToPoint(5, 14.633, 300); 
+    chassis.moveToPoint(5, 14.633, 600); 
+    chassis.turnToHeading(214, 300);
     centipede.set_value(false); 
-    cascadeDown(200); 
+    cascadeDownfull(200,false); 
 
     AC = true; 
     max = 65; 
     
     // //move to first pin
-    chassis.turnToPoint(20,  33.65, 300, {.forwards = false}, true);
-    chassis.moveToPoint(20,  33.65, 950, {.forwards = false}, false);
+    chassis.turnToPoint(17.5,  34, 300, {.forwards = false}, true);
+    chassis.moveToPoint(17.5,  34, 950, {.forwards = false}, false);
     close(); 
     pros::delay(100);
     AC = false; 
 
-    cascadeUp(370, false); 
+    cascadeUp(375, false); 
     chassis.turnToHeading(355, 600); 
 
-    chassis.turnToPoint(27.05, 16.25, 300, {.forwards = false}, true);
-    chassis.moveToPoint(27.05, 16.25, 1000, {.forwards = false}, false);
-
+    chassis.turnToPoint(24.2, 16.25, 300, {.forwards = false}, true);
+    chassis.moveToPoint(24.2, 16.25, 1000, {.forwards = false}, false);
+    pros::delay(70); 
     //score first pin
     cascadeDown(300); 
 
@@ -379,39 +398,41 @@ void skills() {
     pros::delay(50); 
 
     //align to second pin    
-    chassis.turnToPoint(24, 32.28, 300, {.forwards = true}, true);
-    chassis.moveToPoint(24, 32.28, 800, {.forwards = true}, false);
-    cascadeDown(500,false); 
-    chassis.turnToHeading(300.23, 600); 
+    chassis.turnToPoint(22.5, 29, 300, {.forwards = true}, true);
+    chassis.moveToPoint(22.5, 29, 800, {.forwards = true}, false);
+    cascadeDownfull(500,false); 
+    chassis.turnToHeading(300.23, 350); 
 
     // //go to second pin
     AC = true; 
     max = 65; 
-    chassis.turnToPoint(45.3, 15.4, 300, {.forwards = false}, true);
-    chassis.moveToPoint(45.3, 15.4, 800, {.forwards = false}, false);
+    chassis.turnToPoint(43.78, 17.22, 300, {.forwards = false}, true);
+    chassis.moveToPoint(43.78, 17.22, 700, {.forwards = false}, false);
     close(); 
     AC = false; 
     pros::delay(100); 
 
     //align to goal
     chassis.turnToHeading(444, 400); 
-    cascadeUp(560,false); 
+    cascadeUp(500,false); 
 
     // //move to goal 
     chassis.turnToPoint(24.9, 11.4, 200, {.forwards = false}, true);
-    chassis.moveToPoint(24.74, 11.4,  700, {.forwards = false}, false);
+    chassis.moveToPoint(24.74, 11.4,  1000, {.forwards = false, .maxSpeed = 60}, false);
 
-    cascadeDown(350); 
+    cascadeDown(200); 
+
+    pros::delay(70); 
     open(); 
 
 
     //loader 1 x1
     chassis.turnToPoint(54.99, 17.9, 500, {.forwards = true}, true);
-    chassis.moveToPoint(54.99, 17.9, 1000, {.forwards = true}, false);
-    cascadeDown(500, false); 
+    chassis.moveToPoint(54.99, 17.9, 800, {.forwards = true}, false);
+    cascadeDownfull(700, false); 
     chassis.turnToHeading(360,300); 
-    chassis.turnToPoint(61.43, 5, 500, {.forwards = false}, true);
-    chassis.moveToPoint(61.43, 5, 900, {.forwards = false}, false);
+    chassis.turnToPoint(61.43, -10, 500, {.forwards = false}, true);
+    chassis.moveToPoint(61.43, -10, 900, {.forwards = false}, false);
 
     move(-50,0,0,100); 
     close(); 
@@ -421,32 +442,34 @@ void skills() {
     pros::delay(100); 
     //go out
 
-    chassis.turnToPoint(133, 20.97, 1000, {.forwards = true}, true);
+    chassis.turnToPoint(133, 20.97, 300, {.forwards = true}, true);
     chassis.moveToPoint(133, 20.97, 1000, {.forwards = true}, false);
     chassis.turnToHeading(451, 600); 
 
     cascadeTo(1100, false); 
 
     //move to goal
-    chassis.turnToPoint(99, 25.8, 500, {.forwards = false, .maxSpeed = 90}, true);
-    chassis.moveToPoint(99, 25.8, 1000, {.forwards = false, .maxSpeed = 60}, false);
-    move(-60,0,0,150); 
-    cascadeDown(300,true); 
+    chassis.turnToPoint(99, 24.8, 400, {.forwards = false, .maxSpeed = 90}, true);
+    chassis.moveToPoint(99, 24.8, 500, {.forwards = false, .maxSpeed = 90}, false);
+    chassis.moveToPoint(98, 24.8, 400, {.forwards = false, .maxSpeed = 60}, false);
+    move(-30,0,0,200); 
+    cascadeDown(300,true);
+    pros::delay(70);  
     open(); 
 
     //go back second load
 
     chassis.turnToPoint(128.83, 28, 500, {.forwards = true, .maxSpeed = 90}, true);
     chassis.moveToPoint(128.83, 28,  800, {.forwards = true, .maxSpeed = 90}, false);
-
-    cascadeTo(0,false); 
-    chassis.turnToHeading(0,700); 
+    
+    cascadeDownfull(500,true);
+    chassis.turnToHeading(0,400); 
 
     // 1 x2 
-    chassis.turnToPoint(132.55, 9.07, 500, {.forwards = false, .maxSpeed = 90}, true);
-    chassis.moveToPoint(132.55, 9.07, 700, {.forwards = false, .maxSpeed = 90}, false);
+    chassis.turnToPoint(133, 10.07, 500, {.forwards = false, .maxSpeed = 90}, true);
+    chassis.moveToPoint(133, 10.07, 700, {.forwards = false, .maxSpeed = 90}, false);
     
-    move(-50,0,0,150); 
+    
     close(); 
 
     controller.rumble("."); 
@@ -459,13 +482,14 @@ void skills() {
     chassis.moveToPoint(131, 20.97, 1000, {.forwards = true}, false);
     chassis.turnToHeading(451, 600); 
 
-    cascadeTo(1400,false); 
+    cascadeTo(1500,false); 
 
     //move to goal
-    chassis.turnToPoint(99, 25.8, 500, {.forwards = false, .maxSpeed = 90}, true);
-    chassis.moveToPoint(99, 25.8, 1000, {.forwards = false, .maxSpeed = 60}, false);
-    move(-50,0,0,150); 
-
+    chassis.turnToPoint(99, 24.8, 400, {.forwards = false, .maxSpeed = 90}, true);
+    chassis.moveToPoint(99, 24.8, 600, {.forwards = false, .maxSpeed = 90}, false);
+    chassis.moveToPoint(99, 24.8, 300, {.forwards = false, .maxSpeed = 60}, false);
+    move(-20,0,0,150); 
+    pros::delay(150);
     cascadeDown(200,true); 
     open(); 
 
@@ -473,15 +497,16 @@ void skills() {
     chassis.turnToPoint(128.83, 28, 500, {.forwards = true, .maxSpeed = 90}, true);
     chassis.moveToPoint(128.83, 28,  800, {.forwards = true, .maxSpeed = 90}, false);
 
-    cascadeTo(0, false); 
+    cascadeDownfull(800, false);
     chassis.turnToHeading(0,700); 
 
     //third load
     chassis.turnToPoint(132.55, 9.07, 500, {.forwards = false, .maxSpeed = 90}, true);
     chassis.moveToPoint(132.55, 9.07, 700, {.forwards = false, .maxSpeed = 90}, false);
 
-    move(-50,0,0,150); 
+    move(-20,0,0,50); 
     close(); 
+   
     controller.rumble("."); 
     distanceReset(BACK, NONE, RIGHT, NONE, 100);
     //back up to other goal
@@ -489,18 +514,19 @@ void skills() {
     chassis.turnToPoint(132.49, 27.92, 500, {.forwards = true, .maxSpeed = 90}, true);
     chassis.moveToPoint(132.49, 27.92, 700, {.forwards = true, .maxSpeed = 90}, false);
 
-    chassis.turnToHeading(160,600); 
+    chassis.turnToHeading(160,350); 
 
     cascadeTo(400,false); 
 
-    
+    controller.rumble("."); 
+    distanceReset(BACK, NONE, RIGHT, NONE, 100);
     //go to other goal (pin)
-    chassis.turnToPoint(119.57, 52, 500, {.forwards = false, .maxSpeed = 90}, true);
-    chassis.moveToPoint(119.57, 52, 1000, {.forwards = false, .maxSpeed = 60}, false);
-
-
-    cascadeDown(200,true); 
-    move(20,0,0,100); 
+    chassis.turnToPoint(119, 52, 500, {.forwards = false, .maxSpeed = 90}, true);
+    chassis.moveToPoint(119, 52, 400, {.forwards = false, .maxSpeed = 90}, false);
+    chassis.moveToPoint(119, 52, 400, {.forwards = false, .maxSpeed = 50}, false);
+    move(30,0,0,100); 
+    cascadeDown(400,true); 
+    
     open(); 
     
     chassis.turnToPoint(132, 35.65, 500, {.forwards = true, .maxSpeed = 90}, true);
@@ -508,9 +534,9 @@ void skills() {
 
     chassis.turnToHeading(-1,300); 
 
-    cascadeTo(0,false); 
-    chassis.turnToPoint(131, 11.41, 500, {.forwards = false, .maxSpeed = 90}, true);
-    chassis.moveToPoint(131, 11.41, 700, {.forwards = false, .maxSpeed = 90}, false);
+    cascadeDown(300,false); 
+    chassis.turnToPoint(132, 7.41, 500, {.forwards = false, .maxSpeed = 90}, true);
+    chassis.moveToPoint(132, 7.41, 700, {.forwards = false, .maxSpeed = 90}, false);
     cascade.tare_position();
 
     close(); 
@@ -520,42 +546,42 @@ void skills() {
     chassis.turnToPoint(132.49, 27.92, 500, {.forwards = true, .maxSpeed = 90}, true);
     chassis.moveToPoint(132.49, 27.92, 700, {.forwards = true, .maxSpeed = 90}, false);
 
-    chassis.turnToHeading(160,600); 
+    chassis.turnToHeading(160,300); 
 
-    cascadeTo(400,false); 
+    cascadeTo(600,false); 
 
     //go to other goal 
     chassis.turnToPoint(121.57, 52, 500, {.forwards = false, .maxSpeed = 90}, true);
-    chassis.moveToPoint(121.57, 52, 700, {.forwards = false, .maxSpeed = 90}, false);
-
-    cascadeDown(200,true); 
+     chassis.moveToPoint(119.57, 52, 400, {.forwards = false, .maxSpeed = 90}, false);
+    chassis.moveToPoint(119.57, 52, 400, {.forwards = false, .maxSpeed = 50}, false);
+    cascadeDown(350,true); 
 
     open(); 
     chassis.turnToPoint(132, 35.65, 500, {.forwards = true, .maxSpeed = 90}, true);
     chassis.moveToPoint(132, 35.65,  700, {.forwards = true, .maxSpeed = 90}, false);
 
     chassis.turnToHeading(-1,300); 
-    cascadeTo(0,false); 
-    cascade.tare_position();
+    cascadeDown(900, false); 
     
-    chassis.turnToPoint(131.7, 11.41, 500, {.forwards = false, .maxSpeed = 90}, true);
-    chassis.moveToPoint(131.7, 11.41, 700, {.forwards = false, .maxSpeed = 90}, false);
+    chassis.turnToPoint(133.5, 11.41, 500, {.forwards = false, .maxSpeed = 90}, true);
+    chassis.moveToPoint(133.5, 11.41, 700, {.forwards = false, .maxSpeed = 90}, false);
 
 
     close(); 
     controller.rumble("."); 
     distanceReset(BACK, NONE, RIGHT, NONE, 100);
     //secomd goal third pin
-    chassis.turnToPoint(132.49, 27.92, 500, {.forwards = true, .maxSpeed = 90}, true);
-    chassis.moveToPoint(132.49, 27.92, 700, {.forwards = true, .maxSpeed = 90}, false);
+    chassis.turnToPoint(133, 27.92, 500, {.forwards = true, .maxSpeed = 90}, true);
+    chassis.moveToPoint(133, 27.92, 700, {.forwards = true, .maxSpeed = 90}, false);
 
-    chassis.turnToHeading(160,600); 
+    chassis.turnToHeading(160,350); 
 
     cascadeTo(800,false); 
 
     //go to other goal 
     chassis.turnToPoint(121.57, 52, 500, {.forwards = false, .maxSpeed = 90}, true);
-    chassis.moveToPoint(121.57, 52, 1100, {.forwards = false, .maxSpeed = 60}, false);
+    chassis.moveToPoint(119.57, 52, 400, {.forwards = false, .maxSpeed = 90}, false);
+    chassis.moveToPoint(119.57, 52, 400, {.forwards = false, .maxSpeed = 50}, false);
 
     cascadeDown(200,true); 
 
@@ -564,7 +590,8 @@ void skills() {
     chassis.moveToPoint(132, 35.65,  700, {.forwards = true, .maxSpeed = 90}, false);
 
     chassis.turnToHeading(-1,300); 
-    cascadeTo(0,false); 
+    cascadeDownfull(1000, false); 
+
 
     
     chassis.turnToPoint(131.7, 11.41, 500, {.forwards = false, .maxSpeed = 90}, true);
@@ -577,18 +604,19 @@ void skills() {
     distanceReset(BACK, NONE, RIGHT, NONE, 100);
     //second goal fourth pin
 
-    chassis.turnToPoint(132.49, 27.92, 500, {.forwards = true, .maxSpeed = 90}, true);
-    chassis.moveToPoint(132.49, 27.92, 700, {.forwards = true, .maxSpeed = 90}, false);
+    chassis.turnToPoint(133.49, 27.92, 500, {.forwards = true, .maxSpeed = 90}, true);
+    chassis.moveToPoint(133.49, 27.92, 700, {.forwards = true, .maxSpeed = 90}, false);
 
-    chassis.turnToHeading(160,600); 
+    chassis.turnToHeading(160,350); 
 
     cascadeTo(1100,false); 
 
     //go to other goal 
     chassis.turnToPoint(121.57, 52, 500, {.forwards = false, .maxSpeed = 90}, true);
-    chassis.moveToPoint(121.57, 52, 1000, {.forwards = false, .maxSpeed = 60}, false);
+     chassis.moveToPoint(119.57, 52, 400, {.forwards = false, .maxSpeed = 90}, false);
+    chassis.moveToPoint(119.57, 52, 400, {.forwards = false, .maxSpeed = 50}, false);
 
-    cascadeDown(700,true); 
+    cascadeDown(300,false); 
 
     open(); 
     chassis.turnToPoint(132, 35.65, 500, {.forwards = true, .maxSpeed = 90}, true);
@@ -596,25 +624,26 @@ void skills() {
 
     chassis.turnToHeading(-1,300); 
 
-    cascadeTo(0,false); 
+
+    cascadeDownfull(1200, false); 
     
-    
-    chassis.turnToPoint(131.7, 11.41, 500, {.forwards = false, .maxSpeed = 90}, true);
-    chassis.moveToPoint(131.7, 11.41, 700, {.forwards = false, .maxSpeed = 90}, false);
+    chassis.turnToPoint(132.7, 11.41, 500, {.forwards = false, .maxSpeed = 90}, true);
+    chassis.moveToPoint(132.7, 11.41, 700, {.forwards = false, .maxSpeed = 90}, false);
     cascade.tare_position();
     close(); 
     controller.rumble("."); 
     distanceReset(BACK, NONE, RIGHT, NONE, 100);
     //second goal fifth pin
-    chassis.turnToPoint(132.49, 27.92, 500, {.forwards = true, .maxSpeed = 90}, true);
-    chassis.moveToPoint(132.49, 27.92, 700, {.forwards = true, .maxSpeed = 90}, false);
+    chassis.turnToPoint(134.49, 25.92, 500, {.forwards = true, .maxSpeed = 90}, true);
+    chassis.moveToPoint(134.49, 25.92, 700, {.forwards = true, .maxSpeed = 90}, false);
 
-    chassis.turnToHeading(160,600); 
+    chassis.turnToHeading(160,350); 
 
     cascadeTo(1400,false); 
 
     chassis.turnToPoint(121.57, 52, 500, {.forwards = false, .maxSpeed = 90}, true);
-    chassis.moveToPoint(121.57, 52, 1100, {.forwards = false, .maxSpeed = 60}, false);
+    chassis.moveToPoint(119.57, 52, 400, {.forwards = false, .maxSpeed = 90}, false);
+    chassis.moveToPoint(119.57, 52, 400, {.forwards = false, .maxSpeed = 50}, false);
     cascadeDown(200,true); 
 
     open(); 
@@ -629,21 +658,29 @@ void skills() {
 
 
      //back out of goal
-    chassis.turnToPoint(118.76,45.87, 300, {.forwards = true}, true);
-    chassis.moveToPoint(118.76,45.87,  1000, {.forwards = true,.minSpeed = 40}, false);
-    cascadeTo(0,false);
+    chassis.turnToPoint(133.5, 35.65, 300, {.forwards = true, .maxSpeed = 90}, true);
+    chassis.moveToPoint(133.5, 35.65,  400, {.forwards = true, .maxSpeed = 90}, false);
 
-    chassis.turnToHeading(0,500); 
+    chassis.turnToHeading(-1,300); 
 
-    chassis.turnToPoint(121.53, 63.40, 300, {}, true); 
-    chassis.moveToPoint(121.53, 63.40, 600, {.minSpeed=90}, false); 
 
-    biasedSwing(-10,127,600); 
+    cascadeDownfull(1100, false); 
+    
+    chassis.turnToHeading(10,400); 
 
-    move(30,0,0,600); 
+    chassis.turnToPoint(133.5, 62.14, 200, {.forwards = true, .maxSpeed = 90}, true);
+    chassis.moveToPoint(133.5, 62.14,  500, {.forwards = true, .maxSpeed = 90}, false);
 
-    spin(650);
-    move(-127,0,0,850); 
+    biasedSwing(30,127, 600);
+    move(50,0,0, 200); 
+    pros::delay(100);
+    
+    spin(650); 
+    pros::delay(200); 
+    move(-127,0,0, 750); 
+
+
+
 
 }
 
@@ -654,133 +691,146 @@ void allenAuton() {
     
     pros::Task autoclampTask(autoclamp, nullptr);
 
-   // centipede.set_value(true); 
-    // //lift up cascade
-    cascadeTo(225,false);  //prev 225
+    centipede.set_value(true); 
 
-    pros::delay(100); 
+    cascadeTo(180,false);  //prev 225
+
+    pros::delay(200); 
+
+
     //move to score preload
     chassis.moveToPoint(0,6.5,600,{.forwards = false, .minSpeed = 90}, true);
     pros::delay(200);
-    chassis.turnToHeading(270,500); 
-    chassis.turnToPoint(21.55, 15.82, 300, {.forwards = false,.minSpeed = 50}, true);
-    chassis.moveToPoint(21.55, 15.82, 515, {.forwards = false,.minSpeed=70}, false);
-    move(-10,0,0,100);
+    chassis.turnToHeading(270,200); 
+    chassis.turnToPoint(23.5, 15, 300, {.forwards = false,.minSpeed = 30}, true);
+    chassis.moveToPoint(23.5, 15, 300, {.forwards = false,.minSpeed=70}, false);
+    chassis.moveToPoint(23.5, 15, 300, {.forwards = false,.maxSpeed=60}, false);
+    move(-20,0,0,100);
+    cascadeDownfull(200,true);
+    
 
-    // //Score preload
-    // //cascadeTo(35);
-    cascadeDown(250);
+    //Score preload
+    
+    pros::delay(50);
     open();
-    pros::delay(300);
+    pros::delay(150);
+
+
 
     // //align to wall pin #1
     
-    chassis.moveToPoint(10.5, 16.86, 400, {.minSpeed=100}, false);
+    chassis.moveToPoint(8.27, 10, 400, {}, false);
+
     centipede.set_value(false); 
     
-    cascadeDown(300); 
+    cascadeDownfull(300, false); 
     close(); 
-    move(-10,0,0,50); 
-    chassis.turnToHeading(316, 400); 
-//     chassis.turnToPoint(20.5, -10.2, 200, {.forwards = false}, true);
-//     chassis.moveToPoint(20.5, -10.2, 1000, {.forwards = false, .maxSpeed =70}, false);
+    //move(-10,0,0,50); 
+    chassis.turnToHeading(314, 400); 
 
-//   //  centipede.set_value(true); 
-//     chassis.waitUntilDone();
-    
+    pros::delay(100); 
+    chassis.turnToPoint(16, 2, 200, {.forwards = false}, true);
+    chassis.moveToPoint(16, 2, 600, {.forwards = false, .maxSpeed =70}, false);
 
     
-//     // //weirdos movement to grab pin
-//     biasedSwing(-80, -35, 200);
+    // //weirdos movement to grab pin
+    biasedSwing(-80, -35, 90);
     
-//     open();
-//     biasedSwing(-75, -30, 550);
+    open();
+    biasedSwing(-75, -30, 450);
+    pros::delay(150); 
     
-//     move(-70, 0,0,300); //change to like -30 if no vert
+    // move(-70, 0,0,300); //change to like -30 if no vert
 
-//     close();
+    close();
     
-//     cascadeUp(150,true);
+    cascadeUp(150,true);
     
-//     move(-40,0,0,100); 
+    //move(-40,0,0,100); 
 
-//     // //back up to align to goal
-//     chassis.turnToHeading(437, 500);
-//     cascadeTo(500, false); //prev 500
-//     chassis.moveToPoint(22, -9.29, 500, {.minSpeed=50}, false);
+    // //back up to align to goal
+    chassis.turnToHeading(435, 500, {}, false);
+    cascadeUp(300, false); 
 
-//     chassis.turnToHeading(475.77, 800); 
+    chassis.moveToPoint(33, 3, 500, {.minSpeed=50}, false);
+
+    chassis.turnToHeading(480, 300); 
     
-//     // // //move to goal
-//     chassis.turnToPoint(19.12, 0, 300, {.forwards=false}, false);
-//     chassis.moveToPoint(19.12, 0, 400, {.forwards = false, .minSpeed = 63}, false);
+    // // //move to goal
+    //chassis.turnToPoint(29.33, 8, 300, {.forwards=false}, true);
+    chassis.moveToPoint(26.7, 8, 400, {.forwards = false, .minSpeed = 63}, false);
     
-//     // //score wall pin
-//     move(-25,0,0,100);
+    // //score wall pin
+    move(-25,0,0,100);
     
-//     cascadeDown(300); 
-//     pros::delay(50); 
-//     open();
-//     pros::delay(100); 
+    cascadeDown(450); 
+    pros::delay(50); 
+    open();
+    pros::delay(50); 
 
 
-//     // // //back up from goal
-//     // chassis.turnToPoint(32.03,-8, 400, {}, true);
-//     // chassis.moveToPoint(32.03,-8,  500, {}, false);
-//     cascadeTo(5,false);
+    // //back up from goal
+    chassis.turnToPoint(38.72,-0.5, 200, {}, true);
+    chassis.moveToPoint(38.72,-0.5,   500, {}, false);
 
-//     //grab close pin
+
+    cascadeTo(5,false);
+
+    //grab close pin
    
-//     AC = true; 
-//     max = 60; 
-//     chassis.turnToHeading(506,500); 
-//     chassis.turnToPoint(26.5, -8, 300,{},  true);
-//     chassis.moveToPoint(26.5, -8,  500, {}, false);
+    AC = true; 
+    max = 60; 
+     chassis.turnToHeading(568, 200);
+    //moveIntoPin(30); 
+    chassis.turnToPoint(44.2, 7, 300,{.forwards = false},  true);
+    chassis.moveToPoint(44.2, 7, 500, {.forwards = false}, false);
+        
+    close(); 
+    //pros::delay(100); 
+    // searchPin(25, 280, 400);
+    // moveIntoPin(15);
+    pros::delay(100);
+    //cascadeUp(100);
 
+    //  //go to goal
+    // chassis.turnToHeading(465,1000); 
+    cascadeTo(400, false);
+    chassis.turnToPoint(45.3, 33.53, 200, {.forwards = false}, true);
+    chassis.moveToPoint(45.3, 33.53, 1000, {.forwards=false, .maxSpeed = 90}, false);
 
-//     chassis.turnToHeading(567,500); 
-//     cascadeDown(200); 
-//     chassis.turnToPoint(38.87, 0.3, 300,{.forwards = false},  true);
-//     chassis.moveToPoint(38.87, 0.3, 500, {.forwards = false}, false);
-//     close(); 
-//     pros::delay(100); 
-//     // // searchPin(25, 280, 400);
-//     // // moveIntoPin(15);
-//     // pros::delay(100);
-//     // cascadeUp(100);
+    //move(-10,0,0,50);
+    // //score second 
 
-//      //go to goal
-//     // chassis.turnToHeading(465,1000); 
-//     cascadeTo(560, false);
-//     chassis.turnToPoint(38.91, 27, 200, {.forwards = false}, true);
-//     chassis.moveToPoint(38.91, 27, 1000, {.forwards=false, .maxSpeed = 90}, false);
+    cascadeDown(200);
+    pros::delay(50); 
+    open(); 
+    
+    
+    //chassis.turnToHeading(180,400); 
 
-//     move(-10,0,0,50);
-//     // //score second 
+    //distanceReset(NONE, NONE, LEFT, NONE, 100);
+    // // //back up to align to third pin
+    chassis.turnToPoint(46.62, 21.14, 200, {}, true);
+    chassis.moveToPoint(46.62, 21.14, 400, {}, false);
 
-//     cascadeDown(300);
-//     pros::delay(50); 
-//     open(); 
+    cascadeDownfull(400, false); 
+    chassis.turnToHeading(487, 300); 
 
-//     //back up to align to third pin
+    //get third pin
+    chassis.turnToPoint(25.8, 36, 200, {.forwards = false}, true);
+    chassis.moveToPoint(25.8, 36, 600, {.forwards = false}, false);
+    pros::delay(200); 
 
-//     chassis.moveToPoint(37.58, 17.386, 400, {}, false);
+    close(); 
+    chassis.turnToHeading(433, 200); 
 
-//     cascadeDown(400); 
-//     chassis.turnToHeading(472, 300); 
+    cascadeUp(400, false); 
 
-//     //get third pin
-//     chassis.turnToPoint(14.1, 29.2, 200, {.forwards = false}, true);
-//     chassis.moveToPoint(14.1, 29.2, 600, {.forwards = false}, false);
-   
+    chassis.turnToPoint(-24.73, 16, 400, {.forwards = false}, true);
+    chassis.moveToPoint(-24.73, 16, 1050, {.forwards = false, .minSpeed = 90}, false);
 
-//     close(); 
-//     chassis.turnToHeading(422, 800); 
-
-//     cascadeUp(400, true); 
-
-//     chassis.turnToPoint(-32.74, 1.681, 200, {.forwards = false}, true);
-//     chassis.moveToPoint(-32.74, 1.681, 1000, {.forwards = false}, false);
+    pros::delay(50); 
+    cascadeDown(650); 
 
 
 
@@ -819,8 +869,8 @@ void farDoubleWallPin() {
    // centipede.set_value(false);
 
     // //align to wall pin #1
-    chassis.turnToPoint(0, 15.8, 200, {}, false);
-    chassis.moveToPoint(0, 15.8, 400, {}, false);
+    chassis.turnToPoint(1, 15.8, 200, {}, false);
+    chassis.moveToPoint(1, 15.8, 400, {}, false);
     close();
     
     chassis.turnToHeading(52, 200); 
@@ -842,7 +892,7 @@ void farDoubleWallPin() {
 
     //out
     chassis.turnToHeading(72.8, 400); 
-    cascadeUp(400,false); 
+    cascadeUp(300,false); 
 
     //back up 
     chassis.turnToPoint(-2.37, 7.87, 150, {.forwards = true, .minSpeed=60}, true);
@@ -869,8 +919,8 @@ void farDoubleWallPin() {
      close(); 
 
      //go to wall
-    chassis.turnToPoint(16, 0, 300, {.forwards = false, .maxSpeed=80}, true);
-    chassis.moveToPoint(16, 0,  800, {.forwards = false, .maxSpeed=80}, false);
+    chassis.turnToPoint(18.5, 0, 300, {.forwards = false, .maxSpeed=80}, true);
+    chassis.moveToPoint(18.5, 0,  800, {.forwards = false, .maxSpeed=80}, false);
     
     //weirdos movement to grab pin (mirrored)
     biasedSwing(-75, -20, 400);
@@ -887,17 +937,17 @@ void farDoubleWallPin() {
 
     chassis.turnToHeading(-80, 500); 
 
-    chassis.turnToPoint(2.57, 3.7, 200, {.forwards = true, .minSpeed=60}, true);
-    chassis.moveToPoint(2.57, 3.7, 600, {.forwards = true, .minSpeed=60}, false);
+    chassis.turnToPoint(11, 3.7, 200, {.forwards = true, .minSpeed=60}, true);
+    chassis.moveToPoint(11, 3.7, 600, {.forwards = true, .minSpeed=60}, false);
 
     cascadeUp(400,false);
 
     chassis.turnToHeading(-113, 300); 
 
-    chassis.turnToPoint(23.42, 11, 200, {.forwards = false, .minSpeed=60}, true);
-    chassis.moveToPoint(23.42, 11, 600, {.forwards = false, .minSpeed=60}, false);
+    chassis.turnToPoint(30, 12, 200, {.forwards = false, .minSpeed=60}, true);
+    chassis.moveToPoint(30, 12, 600, {.forwards = false, .minSpeed=60}, false);
 
-    cascadeDown(375,true); 
+    cascadeDown(500,true); 
 
     // pros::delay(50); 
 
