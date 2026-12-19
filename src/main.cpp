@@ -14,7 +14,7 @@
 
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
-pros::Distance clampie (12);
+pros::Distance clampie (11);
 pros::adi::DigitalOut wedge('H');
 pros::adi::DigitalOut clawy('G');
 pros::adi::DigitalOut centipede ('E');
@@ -201,9 +201,9 @@ void competition_initialize() {}
 void autonomous() {
     leftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-
-   // allenAuton(); 
-   skills();
+   // clawy.set_value(true);
+    allenAuton(); 
+  //skills();
 
     //farDoubleWallPin(); 
 
@@ -282,10 +282,13 @@ void opcontrol() {
             toggle.move(127);
         }
         else if (cascadeDown) {
-            
-            cascade.move(-127);
-            toggle.move(-127);
-            
+            if (clawOpen) {
+            cascade.move(-80);
+            toggle.move(-80);
+            } else {
+                cascade.move(-127);
+                toggle.move(-127);
+            }
         }
         else {
             cascade.move(0);
