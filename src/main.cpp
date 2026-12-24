@@ -15,10 +15,11 @@
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
 pros::Distance clampie (11);
-pros::adi::DigitalOut wedge('H');
+pros::adi::DigitalOut wedge('D');
 pros::adi::DigitalOut clawy('G');
 pros::adi::DigitalOut centipede ('E');
-pros::adi::DigitalOut toggleToucher('D'); //y, activated is when piston is deactivated
+// pros::adi::DigitalOut toggleToucher('D'); //y, activated is when piston is deactivated
+// pros::adi::DigitalOut scraper('D');
 
 pros::Distance frontDistance(20);
 pros::Distance rightDistance(15);
@@ -202,13 +203,14 @@ void autonomous() {
     leftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
    // clawy.set_value(true);
-    allenAuton(); 
+   //allenAuton(); 
+   //oneGoalAllen(); 
   //skills();
 
-    //farDoubleWallPin(); 
+   farDoubleWallPin(); 
 
 
-
+//testyFar(); 
 
    // clawy.set_value(true);
     //farSidePreload(); BAD

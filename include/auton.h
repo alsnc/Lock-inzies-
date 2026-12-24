@@ -24,7 +24,8 @@ extern bool closed;
 
 void biasedSwing(int rightSpeed, int leftSpeed, int time);
 
-
+void testyFar(); 
+void oneGoalAllen(); 
 void doubleWallPin();
 void allenAuton();
 void allenAutonOneGoal();
