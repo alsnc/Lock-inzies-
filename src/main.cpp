@@ -144,6 +144,48 @@ bool wedgePressedLast = false;
 bool togglePressedLast = false;
 bool clawActionRunning = false;
 
+bool scoring = false;            // true while the auto score is running
+bool scorePressedLast = false;
+bool scoreWasMoving = false;
+std::uint32_t scoreStart = 0;
+std::uint32_t scoreLastFast = 0;
+
+// one small step of downUntilScore, called every loop so you can still drive
+void scoreStep() {
+    const double MOVING_RPM = 60;   // has to be higher than HIT_RPM
+    const double HIT_RPM = 50;      // below this = hit something
+    const int SLOW_TIME = 300;      // ms below HIT_RPM before letting go anyway
+    const int SLOW_SPEED = 80;      // lowering speed, tune this
+    const int TIMEOUT = 500;        // ms
+
+    cascade.move(-SLOW_SPEED);
+    toggle.move(-SLOW_SPEED);
+
+    std::uint32_t now = pros::millis();
+    double rpm = -cascade.get_actual_velocity();   // positive = going down
+
+    if (std::isfinite(rpm)) {
+        if (rpm > MOVING_RPM) scoreWasMoving = true;
+        if (rpm >= HIT_RPM) scoreLastFast = now;
+
+        bool dropped = scoreWasMoving && rpm < HIT_RPM;
+        bool stuck = now - scoreLastFast > SLOW_TIME;
+
+        if (dropped || stuck) {
+            clawy.set_value(true);   // open the claw
+            clawOpen = false;        // clawOpen is opposite, keeps L1 in sync
+            scoring = false;
+        }
+    }
+
+    if (now - scoreStart >= TIMEOUT) scoring = false;
+
+    if (!scoring) {                  // finished, stop moving down
+        cascade.move(0);
+        toggle.move(0);
+    }
+}
+
 
 // ==========================================
 // LCD / CONTROLLER DISPLAY
@@ -206,8 +248,8 @@ void autonomous() {
    //allenAuton(); 
    //oneGoalAllen(); 
   //skills();
-
-   farDoubleWallPin(); 
+    ttp();
+   //farDoubleWallPin(); 
 
 
 //testyFar(); 
@@ -279,7 +321,24 @@ void opcontrol() {
             AC = false;
         }
 
-        if (cascadeUp) {
+                // LEFT starts the auto score, pressing it again cancels
+        bool scorePressed = controller.get_digital(pros::E_CONTROLLER_DIGITAL_LEFT);
+
+        if (scorePressed && !scorePressedLast) {
+            scoring = !scoring;
+            scoreWasMoving = false;
+            scoreStart = pros::millis();
+            scoreLastFast = pros::millis();
+        }
+        scorePressedLast = scorePressed;
+
+        // moving the lift yourself also cancels it
+        if (cascadeUp || cascadeDown) scoring = false;
+
+        if (scoring) {
+            scoreStep();
+        }
+        else if (cascadeUp) {
             cascade.move(127);
             toggle.move(127);
         }

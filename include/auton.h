@@ -23,7 +23,7 @@ extern int max;
 extern bool closed;
 
 void biasedSwing(int rightSpeed, int leftSpeed, int time);
-
+void ttp();
 void testyFar(); 
 void oneGoalAllen(); 
 void doubleWallPin();

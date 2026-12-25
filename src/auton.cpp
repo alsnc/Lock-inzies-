@@ -8,6 +8,7 @@
 #include <ctime>
 #include <cmath>
 #include <initializer_list>
+#include "lemlib/chassis/odom.hpp"
 
 #include <cmath>
 
@@ -267,16 +268,16 @@ void move(double power, double turn, bool swing=false, double time=10000) {
 }
 
 
-void moveIntoPin(int count)
-{
-    int start = 0;
-    while(closed == false && start <= count) 
-    {
-        move(-20,0,0,25);
-        start++;
-        pros::delay(10);
-    }
-}
+// void moveIntoPin(int count)
+// {
+//     int start = 0;
+//     while(closed == false && start <= count) 
+//     {
+//         move(-20,0,0,25);
+//         start++;
+//         pros::delay(10);
+//     }
+// }
 double getHeadingDifference(double current, double start)
 {
     double difference = current - start;
@@ -289,9 +290,174 @@ double getHeadingDifference(double current, double start)
 
     return difference;
 }
+// Lowers slowly, then lets go when the motor slows down from hitting something.
+// Returns true if it let go, false if it timed out (claw stays closed)
+bool downUntilScore(int timeout = 1000)
+{
+    const double MOVING_RPM = 20;   // has to pass this to count as moving
+    const double HIT_RPM = 50;      // below this = hit something
+    const int SLOW_TIME = 300;      // ms below HIT_RPM before letting go anyway
+    const int SLOW_SPEED = 80; //this is speed it mvoes at to not descore a pin , tune this
+    bool wasMoving = false;
+    bool scored = false;
+    std::uint32_t start = pros::millis();
+    std::uint32_t lastFast = start;   // last time it was at HIT_RPM or faster
+
+    while (pros::millis() - start < (std::uint32_t)timeout)
+    {
+        cascade.move(-SLOW_SPEED);
+        toggle.move(-SLOW_SPEED);
+        pros::delay(10);
+
+        double rpm = -cascade.get_actual_velocity();   // positive = going down
+        if (!std::isfinite(rpm)) continue;             // bad reading
+
+        if (rpm > MOVING_RPM) wasMoving = true;
+        if (rpm >= HIT_RPM) lastFast = pros::millis();
+
+        bool dropped = wasMoving && rpm < HIT_RPM;                // was moving, then slowed down
+        bool stuck = pros::millis() - lastFast > SLOW_TIME;       // slow for over 0.2 s
+
+        if (dropped || stuck)
+        {
+            open();
+            scored = true;
+            break;
+        }
+    }
+
+    // stop moving down
+    cascade.move(0);
+    toggle.move(0);
+    return scored;
+}
 
 
+// limit is in mm, returns true if it found a pin
+bool turnToPin(float minAngle, float maxAngle, int limit, int timeout = 2000, int maxSpeed = 60, int minSpeed = 20)
+{
+    while (chassis.isInMotion()) pros::delay(10);   // let the last motion finish
+    clawy.set_value(true);                          // open the claw
 
+    // shift the angles to the rotation the robot is on now (e.g. 90 becomes 450 if we're at 444)
+    float heading = chassis.getPose().theta;
+    float middle = heading + std::remainder((minAngle + maxAngle) / 2 - heading, 360.0f);
+    float low = middle - (maxAngle - minAngle) / 2;
+    float high = middle + (maxAngle - minAngle) / 2;
+
+    // start by turning to the closer limit
+    float targetTheta = (heading > middle) ? high : low;
+    bool found = false;
+
+    lemlib::ExitCondition smallExit(1, 100);   // done when within 1 degree for 100 ms
+    std::uint32_t start = pros::millis();
+    chassis.angularPID.reset();                // your tuned angular PID
+
+    // main loop
+    while (pros::millis() - start < (std::uint32_t)timeout && !smallExit.getExit())
+    {
+        heading = chassis.getPose().theta;
+
+        if (!found)
+        {
+            int distance = clampie.get();
+            bool inRange = heading >= low && heading <= high;
+
+            if (inRange && distance > 0 && distance < limit)
+            {
+                // keep turning a bit to get from the edge to the middle of the pin
+                // linear: 5 degrees at 80 mm, 2 degrees at 380 mm (60 mm is the closest it counts)
+                float extra = 5.8 - 0.014 * std::fmax(distance, 60);
+                if (extra < 0) extra = 0;
+                if (pros::millis() - start < 20) extra = 0;   // already on the pin when we started
+
+                // lock on to it
+                found = true;
+                targetTheta = heading + (targetTheta == high ? extra : -extra);
+                chassis.angularPID.reset();
+                start = pros::millis();        // up to 200 ms to settle on it
+                timeout = 200;
+            }
+            else if (targetTheta == high && heading >= high)
+            {
+                targetTheta = low;             // nothing this way, sweep back
+                chassis.angularPID.reset();
+            }
+            else if (targetTheta == low && heading <= low)
+            {
+                targetTheta = high;
+                chassis.angularPID.reset();
+            }
+        }
+
+        // calculate the speed
+        float deltaTheta = targetTheta - heading;
+        float motorPower = chassis.angularPID.update(deltaTheta);
+
+        if (found) smallExit.update(deltaTheta);
+        else if (std::fabs(motorPower) < minSpeed || motorPower * deltaTheta < 0)
+            motorPower = (deltaTheta > 0) ? minSpeed : -minSpeed;
+
+        // cap the speed
+        if (motorPower > maxSpeed) motorPower = maxSpeed;
+        else if (motorPower < -maxSpeed) motorPower = -maxSpeed;
+
+        // move the drivetrain (positive = clockwise)
+        leftMotors.move(motorPower);
+        rightMotors.move(-motorPower);
+
+        pros::delay(10);
+    }
+
+    // stop the drivetrain
+    leftMotors.move(0);
+    rightMotors.move(0);
+    return found;
+}
+
+// Backs into the pin, then closes the claw and stops at 80 mm or lower.
+// Returns true if it closed, false if it timed out
+bool moveIntoPin(int timeout = 1500, int maxSpeed = 80, int minSpeed = 20)
+{
+    const int CLOSE_AT = 85;   // mm
+
+    while (chassis.isInMotion()) pros::delay(10);   // let the last motion finish
+    AC = false;                                     // this does its own closing
+    clawy.set_value(true);                          // open the claw
+    closed = false;
+
+    chassis.lateralPID.reset();                     // your tuned lateral PID
+    std::uint32_t start = pros::millis();
+
+    while (pros::millis() - start < (std::uint32_t)timeout)
+    {
+        int distance = clampie.get();
+        bool seesPin = distance > 0 && distance < 2000;
+
+        // close enough: grab it and stop
+        if (seesPin && distance <= CLOSE_AT)
+        {
+            close();
+            closed = true;
+            break;
+        }
+
+        // PID on the claw distance, in inches like the lateral PID expects
+        float power = minSpeed;                     // creep if the sensor loses the pin
+        if (seesPin) power = chassis.lateralPID.update((distance - CLOSE_AT) / 25.4);
+        if (power > maxSpeed) power = maxSpeed;
+        if (power < minSpeed) power = minSpeed;
+
+        // backwards, because the claw is on the back
+        leftMotors.move(-power);
+        rightMotors.move(-power);
+        pros::delay(10);
+    }
+
+    leftMotors.brake();
+    rightMotors.brake();
+    return closed;
+}
 void searchPin(int range, int max, int timeout)
 {
     open();
@@ -988,6 +1154,18 @@ chassis.setPose(0,0,180);
 
 
 
+
+}
+void ttp()
+{
+    // chassis.setPose(0,0,180); 
+    // open();
+    // // turnToPin(110, 135, 800, 700);
+    // chassis.turnToHeading(chassis.getPose().theta, 600,{},true);   // hold the current heading, async
+    // moveIntoPin(800);
+    // close();
+    downUntilScore(3000);
+    cascadeDownfull(300,false);
 
 }
 
